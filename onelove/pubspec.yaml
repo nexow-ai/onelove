@@ -1,0 +1,13 @@
+# Pub workspace: one `flutter pub get` here resolves the app and the design system together.
+name: onelove_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - apps/onelove
+  - packages/onelove_ui
+
+dev_dependencies:
+  very_good_analysis: ^11.1.0
