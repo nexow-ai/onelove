@@ -1,0 +1,30 @@
+name: onelove_ui
+description: OneLove design system. Colours, type, theme and sticker widgets.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.6.0
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  assets:
+    - assets/
+  # Bundled instead of google_fonts, which downloads from Google at runtime. Both are SIL OFL 1.1.
+  fonts:
+    - family: Unbounded
+      fonts:
+        - asset: packages/onelove_ui/fonts/Unbounded.ttf
+    - family: BricolageGrotesque
+      fonts:
+        - asset: packages/onelove_ui/fonts/BricolageGrotesque.ttf

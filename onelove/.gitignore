@@ -1,0 +1,32 @@
+# Confidential: this repo is public.
+docs/OneLove-Investor-Deck.pdf
+
+# Dart / Flutter
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+coverage/
+**/test/**/failures/
+*.iml
+.idea/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Supabase
+backend/supabase/.temp/
+backend/supabase/.branches/
+backend/supabase/seed-media/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist

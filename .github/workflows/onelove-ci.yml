@@ -1,0 +1,98 @@
+name: OneLove CI
+
+on:
+  push:
+    branches: [main, dev]
+    paths: ['onelove/**', '.github/workflows/onelove-ci.yml']
+  pull_request:
+    paths: ['onelove/**', '.github/workflows/onelove-ci.yml']
+
+concurrency:
+  group: onelove-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.50.3' # goldens depend on it: run `make goldens` when it changes
+
+defaults:
+  run:
+    working-directory: onelove
+
+jobs:
+  flutter:
+    name: Analyze, test, build web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '${{ env.FLUTTER_VERSION }}', channel: stable, cache: true }
+      - uses: astral-sh/setup-uv@v5
+      - run: flutter pub get --enforce-lockfile
+      - run: make codegen
+      - name: Generated code is up to date
+        run: git diff --exit-code -- '*.g.dart' '*.freezed.dart'
+      - run: make format-check
+      - run: make analyze
+      - run: make test-ui
+      - run: make test-app
+      - run: flutter build web -t lib/main_prod.dart --dart-define-from-file=env/dev.json
+        working-directory: onelove/apps/onelove
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: golden-failures, path: 'onelove/**/failures/', if-no-files-found: ignore }
+
+  android:
+    name: Build Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '${{ env.FLUTTER_VERSION }}', channel: stable, cache: true }
+      - run: flutter build apk --debug --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json
+        working-directory: onelove/apps/onelove
+
+  ios:
+    name: Build iOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '${{ env.FLUTTER_VERSION }}', channel: stable, cache: true }
+      - run: flutter build ios --debug --no-codesign -t lib/main_dev.dart --dart-define-from-file=env/dev.json
+        working-directory: onelove/apps/onelove
+
+  database:
+    name: Database tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with: { version: 3.1.0 }
+      - uses: astral-sh/setup-uv@v5
+      # The tests don't play videos, so an empty folder is enough.
+      - run: mkdir -p supabase/seed-media && supabase start -x studio,postgres-meta,mailpit,imgproxy
+        working-directory: onelove/backend
+      - run: make test-db
+      - run: make test-concurrency
+      - run: make test-fairness
+
+  worker:
+    name: Worker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: make test-worker
+      - run: docker build backend/worker
+
+  secrets:
+    name: Look for secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD/..:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo/onelove --redact --config /repo/onelove/.gitleaks.toml
