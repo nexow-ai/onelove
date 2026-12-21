@@ -1,4 +1,4 @@
-# ❤️ FindMe
+# ❤️ OneLove
 
 > Find your love with verified people and authentic video profiles - no filters, just real connections.
 
