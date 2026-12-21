@@ -17,7 +17,7 @@ setup: ## Install dependencies, generate code, enable the git hook
 	git config core.hooksPath onelove/tool/hooks
 
 codegen: ## Generate the Riverpod, Freezed and JSON code
-	cd $(APP) && dart run build_runner build
+	cd $(APP) && dart run build_runner build && dart format lib # generators ignore our line length
 
 # Running the app -------------------------------------------------------------------------------
 
