@@ -75,10 +75,11 @@ jobs:
         with: { version: 3.1.0 }
       - uses: astral-sh/setup-uv@v5
       # The tests don't play videos, so an empty folder is enough.
-      - run: mkdir -p supabase/seed-media && supabase start -x studio,postgres-meta,mailpit,imgproxy
+      - run: mkdir -p supabase/seed-media && supabase start -x studio,postgres-meta,imgproxy
         working-directory: onelove/backend
       - run: make test-db
       - run: make test-concurrency
+      - run: make test-sign-up
       - run: make test-fairness
 
   worker:

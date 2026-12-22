@@ -5,7 +5,7 @@ APP := apps/onelove
 DEV := -t lib/main_dev.dart --dart-define-from-file=env/dev.json
 
 .PHONY: help setup codegen db seed-media web android format format-check analyze test test-app test-ui \
-        test-db test-concurrency test-fairness test-worker goldens check icons
+        test-db test-concurrency test-sign-up test-fairness test-worker goldens check icons
 
 help: ## List the available targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -62,10 +62,13 @@ test-db: ## Lint the SQL and run the pgTAP tests (local Supabase must run)
 test-concurrency: ## Parallel likes and endings keep the one-match rule
 	uv run -q backend/supabase/tests/concurrency.py
 
+test-sign-up: ## Sign up through the real API, and try to break in
+	uv run -q backend/supabase/tests/sign_up.py
+
 test-fairness: ## Simulate 1,000 people in the fair queue, about two minutes
 	uv run -q backend/supabase/tests/fairness.py
 
-test: test-app test-ui test-worker test-db test-concurrency ## All tests except the fairness simulation
+test: test-app test-ui test-worker test-db test-concurrency test-sign-up ## All tests except the fairness simulation
 
 check: format-check analyze test ## Everything to run before a pull request
 
