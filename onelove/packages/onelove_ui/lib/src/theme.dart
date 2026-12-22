@@ -6,6 +6,7 @@ abstract final class OLTheme {
   static final ThemeData dark = _theme(Brightness.dark, OLColors.night, OLColors.white);
 
   static ThemeData _theme(Brightness brightness, Color surface, Color text) {
+    final pink = brightness == Brightness.light ? OLColors.pinkText : OLColors.pink; // readable as text
     return ThemeData(
       brightness: brightness,
       fontFamily: OLText.ui(16).fontFamily, // for the styles not listed below
@@ -17,13 +18,14 @@ abstract final class OLTheme {
         onSecondary: OLColors.ink,
         tertiary: OLColors.blue,
         onTertiary: OLColors.white,
-        error: brightness == Brightness.light ? OLColors.pinkText : OLColors.pink,
+        error: pink,
         onError: brightness == Brightness.light ? OLColors.white : OLColors.ink,
         surface: surface,
         onSurface: text,
       ),
       scaffoldBackgroundColor: surface,
       splashFactory: NoSplash.splashFactory,
+      textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: pink)),
       textTheme: TextTheme(
         displayLarge: OLText.display(44, color: text),
         displayMedium: OLText.display(32, color: text),
