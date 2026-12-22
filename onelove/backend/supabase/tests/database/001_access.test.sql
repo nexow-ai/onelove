@@ -56,7 +56,7 @@ select set_eq(
   $$select p.proname::text from pg_proc p where p.pronamespace = 'public'::regnamespace
       and has_function_privilege('authenticated', p.oid, 'execute')$$,
   array['get_feed', 'record_view', 'like_video', 'unlike_video', 'end_match', 'get_liked_videos',
-        'get_my_matches', 'get_waiting_line', 'get_my_videos'],
+        'get_my_matches', 'get_waiting_line', 'get_my_videos', 'get_onboarding_step', 'set_birthdate', 'set_consent'],
   'exactly these functions are callable');
 select is_empty(
   $$select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity$$,
