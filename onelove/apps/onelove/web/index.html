@@ -11,6 +11,9 @@
   <meta name="apple-mobile-web-app-title" content="OneLove">
 
   <!-- From the brand kit (head-snippet.html). og:image needs the full https address once there is a domain. -->
+  <!-- Scripts only from this server. The Google sign-in package loads Google's script on start, which the web
+       app never uses (it signs in through a redirect) and which would tell Google about every visitor. -->
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">

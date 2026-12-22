@@ -22,6 +22,13 @@ policy, then face and voice matching, then recording. Publishing a new version o
 - **Under 18:** the account is locked, and the birthdate is not kept. Trying another date changes nothing. The
   check uses Barcelona's date, so people turning 18 there aren't refused until the server's midnight.
 - **Production has no texts until a migration publishes approved ones.** Until then nobody gets past the terms.
+- **Google and Apple** use the phone's own sheet where there is one (Google on Android and iPhone, Apple on
+  iPhone) and the provider's page in the browser otherwise. Each button appears only when its IDs are in the
+  build's `env/*.json`; the server's go in `backend/supabase/.env` (see `.env.example`). Only the email address is
+  asked for. Supabase's nonce check stays on for both. Google on iPhone also needs its reversed client ID as a
+  URL scheme in `Info.plist`, added with the ID.
+- **The web page only runs scripts from its own server** (`web/index.html`). The Google package otherwise loads
+  Google's script for every visitor, though the web app signs in through a redirect and never uses it.
 
 ## Differences from the spec
 

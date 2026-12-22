@@ -32,6 +32,7 @@ objects_path = "./seed-media"
 
 [auth]
 site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://127.0.0.1:3000", "ai.nexow.onelove.dev://sign-in", "ai.nexow.onelove://sign-in"]
 enable_signup = true
 
 # People sign in with a code, never a password (see forget_password in the sign_up migration).
@@ -50,6 +51,18 @@ content_path = "./supabase/templates/code.html"
 [auth.email.template.magic_link]
 subject = "Your OneLove code"
 content_path = "./supabase/templates/code.html"
+
+# IDs and secrets come from supabase/.env (see .env.example). Both check the nonce against replayed tokens.
+[auth.external.google]
+enabled = true
+client_id = "env(GOOGLE_CLIENT_IDS)"
+secret = "env(GOOGLE_CLIENT_SECRET)"
+skip_nonce_check = false
+
+[auth.external.apple]
+enabled = true
+client_id = "env(APPLE_CLIENT_IDS)"
+secret = "env(APPLE_CLIENT_SECRET)"
 
 # Turned off until a phase needs them (realtime: Phase 7, edge functions: Phase 9).
 [realtime]
