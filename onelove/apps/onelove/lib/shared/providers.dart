@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:onelove/shared/api.dart';
 import 'package:onelove/shared/models.dart';
@@ -20,6 +22,39 @@ class UserId extends _$UserId {
     return api.userId;
   }
 }
+
+/// The next step of signing up. Never loads while signed out.
+@Riverpod(keepAlive: true)
+class Onboarding extends _$Onboarding {
+  @override
+  Future<OnboardingStep> build() =>
+      ref.watch(userIdProvider) == null ? Completer<OnboardingStep>().future : ref.watch(apiProvider).onboardingStep();
+
+  Future<void> setBirthdate(DateTime date) => _next((api) => api.setBirthdate(date));
+
+  Future<void> setConsent(LegalText text, {required bool granted}) async {
+    try {
+      await _next((api) => api.setConsent(text, granted: granted));
+      ref.invalidate(biometricMatchingProvider);
+    } on Object {
+      ref.invalidate(legalTextProvider(text.kind)); // a newer version may be out
+      rethrow;
+    }
+  }
+
+  Future<void> _next(Future<OnboardingStep> Function(Api api) answer) async {
+    final user = ref.read(userIdProvider);
+    final step = await answer(ref.read(apiProvider));
+    // They may have signed out meanwhile; then this step is not theirs.
+    if (ref.read(userIdProvider) == user) state = AsyncData(step);
+  }
+}
+
+@riverpod
+Future<LegalText> legalText(Ref ref, String kind) => ref.watch(apiProvider).legalText(kind);
+
+@riverpod
+Future<bool> biometricMatching(Ref ref) => _userApi(ref).biometricMatching();
 
 /// [Api] for data that belongs to the signed-in user.
 Api _userApi(Ref ref) {

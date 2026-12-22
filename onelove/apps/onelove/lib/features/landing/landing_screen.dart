@@ -2,9 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onelove/app/router.dart';
+import 'package:onelove/features/legal/legal_screen.dart';
 import 'package:onelove_ui/onelove_ui.dart';
 
-/// What signed-out visitors see. The full marketing page is Phase 12, real sign-in Phase 2.
+/// What signed-out visitors see. The full marketing page is Phase 12.
 class LandingScreen extends ConsumerWidget {
   const new({super.key});
 
@@ -34,16 +35,23 @@ class LandingScreen extends ConsumerWidget {
                     style: OLText.ui(19, color: OLColors.ink),
                   ),
                   const SizedBox(height: 36),
+                  StickerButton(label: 'Continue with email', onPressed: () => context.push('/sign-in')),
+                  const SizedBox(height: 16),
+                  const LegalLinks(color: OLColors.ink),
                   if (isDev) ...[
-                    StickerButton(label: 'Pick a test user', onPressed: () => context.push('/dev/sign-in')),
+                    const SizedBox(height: 32),
+                    StickerButton(
+                      label: 'Pick a test user',
+                      color: OLColors.white,
+                      onPressed: () => context.push('/dev/sign-in'),
+                    ),
                     const SizedBox(height: 16),
                     StickerButton(
                       label: 'Widget gallery',
                       color: OLColors.white,
                       onPressed: () => context.push('/dev/gallery'),
                     ),
-                  ] else
-                    const StickerTag('BARCELONA FIRST. COMING SOON.', color: OLColors.pink, tilt: 1, size: 16),
+                  ],
                 ],
               ),
             ),

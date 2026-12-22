@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:onelove/features/legal/legal_screen.dart';
+import 'package:onelove/features/onboarding/join_screen.dart';
 import 'package:onelove/shared/models.dart';
 import 'package:onelove/shared/providers.dart';
 import 'package:onelove/shared/widgets.dart';
@@ -45,6 +47,9 @@ class ProfileScreen extends ConsumerWidget {
                       _VideoRow(video),
                       const SizedBox(height: 16),
                     ],
+                    const SizedBox(height: 16),
+                    const _BiometricSwitch(),
+                    const LegalLinks(),
                   ],
                 ),
               ),
@@ -61,6 +66,30 @@ class ProfileScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Turning it off takes one tap. Turning it on shows first what it means.
+class _BiometricSwitch extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text('Face and voice matching', style: Theme.of(context).textTheme.titleMedium),
+      subtitle: const Text('Lets us suggest people by how they look and sound.'),
+      value: ref.watch(biometricMatchingProvider).value ?? false,
+      onChanged: (on) => on
+          ? Navigator.of(
+              context,
+              rootNavigator: true,
+            ).push<void>(MaterialPageRoute(builder: (_) => const BiometricMatchingScreen()))
+          : attempt(context, () async {
+              final text = await ref.read(legalTextProvider(LegalText.biometricMatching).future);
+              await ref.read(onboardingProvider.notifier).setConsent(text, granted: false);
+            }),
     );
   }
 }

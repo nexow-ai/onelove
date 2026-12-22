@@ -47,6 +47,10 @@ select id, name, current_date - make_interval(years => 22 + n * 7 % 20, days => 
 from person;
 update public.profiles set joined_at = now() - interval '2 hours' where display_name = 'Àlex';
 
+-- They said yes to everything, so they skip the sign-up steps.
+insert into public.consents (user_id, kind, version, language, granted)
+select p.id, t.kind, t.version, t.language, true from person p cross join public.legal_texts t;
+
 insert into public.user_prefs (user_id, genders)
 select id, case
     when gender = 'nonbinary' or n % 5 = 0 then '{woman,man,nonbinary}'
