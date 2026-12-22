@@ -91,6 +91,17 @@ jobs:
       - run: make test-worker
       - run: docker build backend/worker
 
+  site:
+    name: Landing page
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: onelove/site/package-lock.json }
+      - run: npm ci
+        working-directory: onelove/site
+      - run: make test-site
+
   secrets:
     name: Look for secrets
     runs-on: ubuntu-latest

@@ -1,0 +1,17 @@
+// onelove.wtf: the built site, served as static files. `npm run deploy`.
+{
+  "name": "onelove-site",
+  "account_id": "132a7551ad4a90e979a18f7c4cfd364e",
+  // The newest date the local runtime (`wrangler dev`) knows. Static files don't depend on it.
+  "compatibility_date": "2026-09-10",
+  // worker.ts runs first only to send the other addresses to onelove.wtf.
+  "main": "worker.ts",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true },
+  "routes": [
+    { "pattern": "onelove.wtf", "custom_domain": true },
+    { "pattern": "www.onelove.wtf", "custom_domain": true },
+    { "pattern": "1love.wtf", "custom_domain": true },
+    { "pattern": "www.1love.wtf", "custom_domain": true }
+  ],
+  "workers_dev": false
+}

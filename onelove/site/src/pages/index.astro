@@ -1,0 +1,482 @@
+---
+import Stores from '../components/Stores.astro';
+import Wordmark from '../assets/onelove-wordmark-ink.svg';
+import Mark from '../assets/onelove-mark.svg';
+import MatchMark from '../assets/onelove-match-mark.svg';
+import displayFont from '../fonts/unbounded-black.woff2?url';
+
+const title = 'OneLove — Date the real person';
+const description = 'Video-first dating for iPhone and Android. Recorded live, fair reach, one match at a time.';
+const ogImage = new URL('/og-image.png', Astro.site);
+
+const steps = [
+  {
+    title: 'Record yourself, live',
+    text: "Talk for 20 seconds to 2 minutes, right in the app. Say the word shown on screen, so we know it's really you.",
+  },
+  {
+    title: 'Watch and like',
+    text: 'Full-screen videos, one after another. One heart to like, no dislike button, and every like can be undone.',
+  },
+  {
+    title: 'Everyone gets seen',
+    text: 'The fair queue shows the people seen least first. No boosts, no going viral.',
+  },
+  {
+    title: 'One match at a time',
+    text: "Like each other's videos and it's a match. New matches wait in line until you're free.",
+  },
+];
+
+const trust = [
+  'Recorded live, never uploaded',
+  'No filters',
+  'Checked before anyone sees it',
+  '18+ only',
+  'Report and block, everywhere',
+  'Hosted in the EU',
+  'Download or delete your data',
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#C8FF3D" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <header class="wrap top">
+      <a href="/" aria-label="OneLove home"><Wordmark class="wordmark" aria-hidden="true" /></a>
+      <a class="button" href="#download">Get the app</a>
+    </header>
+
+    <main>
+      <section class="wrap hero">
+        <div>
+          <p class="tag">one match at a time</p>
+          <h1>Date the real person.</h1>
+          <p class="lead">
+            OneLove is video-first dating for iPhone and Android. Everyone records themselves live in the app: no
+            photos, no filters, no uploads.
+          </p>
+          <Stores />
+        </div>
+
+        <div class="phone-spot" aria-hidden="true">
+          <Mark class="sticker" />
+          <div class="phone">
+            <div class="phone-top"><span>for you</span><b class="chip">fair queue</b></div>
+            <div class="person"></div>
+            <p class="name">Laia, 29</p>
+            <svg class="heart" viewBox="-6 -6 132 118">
+              <path
+                d="M60 100 C 30 82, 6 64, 6 38 C 6 18, 20 6, 37 6 C 48 6, 56 12, 60 20 C 64 12, 72 6, 83 6 C 100 6, 114 18, 114 38 C 114 64, 90 82, 60 100 Z"
+              ></path>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="how">
+        <h2 id="how">How it works</h2>
+        <ol class="steps">
+          {
+            steps.map((s) => (
+              <li class="card">
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section class="trust" aria-labelledby="safe">
+        <div class="wrap">
+          <h2 id="safe">Real people, kept safe.</h2>
+          <ul class="chips">{trust.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      </section>
+
+      <section class="wrap" id="download" aria-labelledby="get">
+        <div class="download">
+          <MatchMark class="match" aria-hidden="true" />
+          <div>
+            <h2 id="get">Coming soon to iPhone and Android.</h2>
+            <p class="lead">Free to download. Your next match is one video away.</p>
+            <Stores />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <Wordmark class="wordmark small" aria-hidden="true" />
+      <p>© {new Date().getFullYear()} OneLove</p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  /* Latin subsets of packages/onelove_ui/lib/fonts (SIL OFL 1.1, no reserved names), made with fonttools:
+     fonttools varLib.instancer Unbounded.ttf wght=900; BricolageGrotesque.ttf wght=400:800 wdth=100 opsz=18
+     then pyftsubset --unicodes=<Google Fonts' latin range> --layout-features='*' --name-IDs='*' --flavor=woff2 */
+  @font-face {
+    font-family: Unbounded;
+    src: url('../fonts/unbounded-black.woff2') format('woff2');
+    font-weight: 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: Bricolage;
+    src: url('../fonts/bricolage.woff2') format('woff2');
+    font-weight: 400 800;
+    font-display: swap;
+  }
+
+  :root {
+    --lime: #c8ff3d;
+    --pink: #ff3ea5;
+    --blue: #3d5afe;
+    --ink: #111111;
+    --white: #ffffff;
+    --border: 3px solid var(--ink);
+    --shadow: 4px 4px 0 var(--ink);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    background: var(--lime);
+    color: var(--ink);
+    font: 500 1.125rem/1.45 Bricolage, system-ui, sans-serif;
+  }
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    font-family: Unbounded, Bricolage, sans-serif;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+  h1 {
+    margin: 1.25rem 0;
+    font-size: clamp(2.75rem, 7vw, 5.25rem);
+  }
+  h2 {
+    margin-bottom: 2rem;
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+  }
+  h3 {
+    margin-bottom: 0.75rem;
+    font-size: 1.35rem;
+  }
+  :focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+
+  .wrap {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: 0 1.25rem;
+  }
+  main > section {
+    margin-bottom: 6rem;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1.25rem;
+  }
+  .wordmark {
+    display: block;
+    width: auto;
+    height: 2.25rem;
+  }
+  .wordmark.small {
+    height: 1.5rem;
+  }
+  .button,
+  .tag {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    background: var(--white);
+    color: var(--ink);
+    border: var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .button:hover {
+    background: var(--pink);
+  }
+  .tag {
+    margin: 0;
+    transform: rotate(-2deg);
+  }
+  .lead {
+    max-width: 34rem;
+    margin: 0 0 2rem;
+    font-size: 1.25rem;
+  }
+
+  .hero {
+    display: grid;
+    gap: 4rem;
+    align-items: center;
+    padding-block: 2rem 2rem;
+  }
+  @media (min-width: 56rem) {
+    .hero {
+      grid-template-columns: 1.15fr 0.85fr;
+      padding-block: 3rem 2rem;
+    }
+  }
+
+  /* The feed, drawn in CSS: a person's video, the fair queue chip, their name tag and the heart. */
+  .phone-spot {
+    position: relative;
+    justify-self: center;
+  }
+  .phone {
+    position: relative;
+    width: min(19rem, 78vw);
+    aspect-ratio: 9 / 18;
+    overflow: hidden;
+    background: linear-gradient(170deg, #ff7ac6, #9b6be8 55%, var(--blue));
+    border: 8px solid var(--ink);
+    border-radius: 2.75rem;
+    box-shadow: 10px 10px 0 var(--ink);
+    transform: rotate(3deg);
+  }
+  .phone-top {
+    position: absolute;
+    inset: 1.25rem 1rem auto;
+    display: flex;
+    justify-content: space-between;
+    color: var(--white);
+    font-weight: 800;
+  }
+  .chip {
+    padding: 0.05rem 0.5rem;
+    background: var(--lime);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    font-size: 0.7rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+  .person,
+  .person::after {
+    position: absolute;
+    left: 50%;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.22);
+    translate: -50% 0;
+  }
+  .person {
+    top: 24%;
+    width: 42%;
+    aspect-ratio: 5 / 6;
+  }
+  .person::after {
+    content: '';
+    top: 150%;
+    width: 240%;
+    aspect-ratio: 1;
+  }
+  .name {
+    position: absolute;
+    bottom: 22%;
+    left: 1rem;
+    margin: 0;
+    padding: 0.15rem 0.6rem;
+    background: var(--white);
+    border: var(--border);
+    border-radius: 10px;
+    font: 900 1.1rem/1.4 Unbounded, sans-serif;
+    letter-spacing: -0.03em;
+    transform: rotate(-3deg);
+  }
+  .heart {
+    position: absolute;
+    bottom: 5%;
+    left: 50%;
+    width: 4.25rem;
+    translate: -50% 0;
+    fill: var(--lime);
+    stroke: var(--ink);
+    stroke-width: 8;
+    stroke-linejoin: round;
+    animation: beat 2.4s ease-in-out infinite;
+  }
+  @keyframes beat {
+    0%,
+    70%,
+    100% {
+      scale: 1;
+    }
+    80% {
+      scale: 1.2;
+    }
+  }
+  .sticker {
+    position: absolute;
+    z-index: 1;
+    top: 38%;
+    right: -2rem;
+    width: 6.5rem;
+    height: auto;
+    filter: drop-shadow(4px 4px 0 var(--ink));
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .card {
+    padding: 1.5rem;
+    background: var(--white);
+    border: var(--border);
+    border-radius: 28px;
+    box-shadow: 6px 6px 0 var(--ink);
+    counter-increment: step;
+  }
+  .card::before {
+    content: counter(step);
+    display: block;
+    margin-bottom: 1rem;
+    font: 900 3rem/1 Unbounded, sans-serif;
+  }
+  .card p {
+    margin: 0;
+  }
+  .card:nth-child(1) {
+    rotate: -1.5deg;
+  }
+  .card:nth-child(2) {
+    background: var(--pink);
+    rotate: 1deg;
+  }
+  .card:nth-child(3) {
+    background: var(--blue);
+    color: var(--white);
+    rotate: -1deg;
+  }
+  .card:nth-child(4) {
+    rotate: 1.5deg;
+  }
+
+  .trust {
+    padding-block: 4.5rem;
+    background: var(--pink);
+    border-block: var(--border);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chips li {
+    padding: 0.5rem 1rem;
+    background: var(--white);
+    color: var(--ink);
+    border: var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    font-weight: 800;
+  }
+  .chips li:nth-child(odd) {
+    rotate: -1.5deg;
+  }
+  .chips li:nth-child(3n) {
+    background: var(--lime);
+  }
+
+  .download {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+    background: var(--blue);
+    color: var(--white);
+    border: var(--border);
+    border-radius: 28px;
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+  .download .lead {
+    margin-top: -1rem;
+  }
+  .match {
+    width: 9rem;
+    height: auto;
+  }
+  @media (min-width: 48rem) {
+    .download {
+      grid-template-columns: auto 1fr;
+      gap: 3rem;
+    }
+    .match {
+      width: 13rem;
+    }
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 2rem 3rem;
+    border-top: var(--border);
+  }
+  .foot p {
+    margin: 0;
+    font-weight: 800;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    .heart {
+      animation: none;
+    }
+  }
+</style>

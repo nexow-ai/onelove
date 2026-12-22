@@ -5,7 +5,7 @@ APP := apps/onelove
 DEV := -t lib/main_dev.dart --dart-define-from-file=env/dev.json
 
 .PHONY: help setup codegen db seed-media web android format format-check analyze test test-app test-ui \
-        test-db test-concurrency test-sign-up test-fairness test-worker goldens check icons
+        test-db test-concurrency test-sign-up test-fairness test-worker goldens check icons site test-site
 
 help: ## List the available targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -14,6 +14,7 @@ setup: ## Install dependencies, generate code, enable the git hook
 	flutter pub get
 	$(MAKE) codegen
 	cd backend/worker && uv sync
+	cd site && npm ci
 	git config core.hooksPath onelove/tool/hooks
 
 codegen: ## Generate the Riverpod, Freezed and JSON code
@@ -33,6 +34,9 @@ web: ## Run the app in Chrome
 android: ## Run the app on a connected Android device or emulator
 	adb reverse tcp:55321 tcp:55321
 	cd $(APP) && flutter run --flavor dev $(DEV)
+
+site: ## Run the landing page (onelove.wtf) at http://localhost:4321
+	cd site && npm run dev
 
 # Checks ----------------------------------------------------------------------------------------
 
@@ -56,6 +60,9 @@ test-ui: ## Design system tests, goldens included
 test-worker: ## Worker tests
 	cd backend/worker && uv run -q pytest -q
 
+test-site: ## Type-check and build the landing page
+	cd site && npm run check && npm run build
+
 test-db: ## Lint the SQL and run the pgTAP tests (local Supabase must run)
 	cd backend && supabase db lint --schema public,private --level warning --fail-on warning && supabase test db
 
@@ -68,7 +75,7 @@ test-sign-up: ## Sign up through the real API, and try to break in
 test-fairness: ## Simulate 1,000 people in the fair queue, about two minutes
 	uv run -q backend/supabase/tests/fairness.py
 
-test: test-app test-ui test-worker test-db test-concurrency test-sign-up ## All tests except the fairness simulation
+test: test-app test-ui test-worker test-site test-db test-concurrency test-sign-up ## All tests except the fairness simulation
 
 check: format-check analyze test ## Everything to run before a pull request
 
