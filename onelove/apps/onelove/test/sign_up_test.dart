@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:onelove/shared/api.dart';
 import 'package:onelove/shared/models.dart';
 import 'package:onelove_ui/onelove_ui.dart';
 
@@ -60,6 +61,15 @@ void main() {
     await tester.tapText('Not now');
     expect(api.consents.last, 'biometric_matching v1 no');
     expect(find.text(_nextVideo), findsOneWidget);
+  });
+
+  testWidgets('Apple and Google show only where they are set up, and sign in', (tester) async {
+    final api = FakeApi(step: OnboardingStep.birthdate)..signInProviders = SignInProvider.values.toSet();
+    await tester.pumpOneLove(api, dev: false);
+    expect(find.text('Continue with Apple'), findsOneWidget);
+    await tester.tapText('Continue with Google');
+    expect(api.calls, ['sign in with google']);
+    expect(find.text('When were you born?'), findsOneWidget);
   });
 
   testWidgets('a wrong code can be tried again, and another one asked for after a minute', (tester) async {

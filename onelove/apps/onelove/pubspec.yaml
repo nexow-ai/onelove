@@ -8,16 +8,20 @@ environment:
 resolution: workspace
 
 dependencies:
+  crypto: ^3.0.8
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.5.0
+  flutter_svg: ^2.6.0
   freezed_annotation: ^3.1.0
   go_router: ^18.2.1
+  google_sign_in: ^7.2.0
   json_annotation: ^4.9.0
   material_ui: ^1.1.0
   onelove_ui:
     path: ../../packages/onelove_ui
   riverpod_annotation: ^4.0.8
+  sign_in_with_apple: ^8.2.0
   supabase_flutter: ^2.18.5
   video_player: ^2.14.1
 
@@ -33,8 +37,15 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/sign_in/google-g.svg
   fonts:
     # Flutter web downloads Roboto from Google unless the app has a font with that name.
     - family: Roboto
       fonts:
         - asset: packages/onelove_ui/fonts/BricolageGrotesque.ttf
+    # Google's sign-in button rules ask for Roboto Medium. From the Flutter SDK's own fonts.
+    - family: GoogleSignIn
+      fonts:
+        - asset: assets/sign_in/Roboto-Medium.ttf
+          weight: 500

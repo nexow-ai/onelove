@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onelove/app/router.dart';
+import 'package:onelove/features/auth/sign_in_buttons.dart';
 import 'package:onelove/features/legal/legal_screen.dart';
 import 'package:onelove_ui/onelove_ui.dart';
 
@@ -35,7 +36,7 @@ class LandingScreen extends ConsumerWidget {
                     style: OLText.ui(19, color: OLColors.ink),
                   ),
                   const SizedBox(height: 36),
-                  StickerButton(label: 'Continue with email', onPressed: () => context.push('/sign-in')),
+                  const SignInButtons(),
                   const SizedBox(height: 16),
                   const LegalLinks(color: OLColors.ink),
                   if (isDev) ...[

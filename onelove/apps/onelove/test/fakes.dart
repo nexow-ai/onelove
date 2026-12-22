@@ -61,6 +61,15 @@ class FakeApi implements Api {
   Future<void> signOut() async => _users.add(signedInAs = null);
 
   @override
+  Set<SignInProvider> signInProviders = {};
+
+  @override
+  Future<void> signInWith(SignInProvider provider) async {
+    calls.add('sign in with ${provider.name}');
+    _users.add(signedInAs = '${provider.name} user');
+  }
+
+  @override
   Future<bool> sendCode(String email) async {
     calls.add('code to $email');
     return email != 'again@onelove.test';

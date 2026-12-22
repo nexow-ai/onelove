@@ -30,6 +30,8 @@ void main() {
       await tester.pumpOneLove(FakeApi(), dev: false);
       expect(find.text('Date the real person.'), findsOneWidget);
       expect(find.text('Pick a test user'), findsNothing);
+      expect(find.text('Continue with Apple'), findsNothing, reason: 'not set up');
+      expect(find.text('Continue with Google'), findsNothing, reason: 'not set up');
     });
 
     testWidgets('can be reached even when the profile does not load', (tester) async {
