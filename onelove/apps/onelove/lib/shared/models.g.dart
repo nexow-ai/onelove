@@ -6,6 +6,16 @@ part of 'models.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
+_LegalText _$LegalTextFromJson(Map<String, dynamic> json) => $checkedCreate('_LegalText', json, ($checkedConvert) {
+  final val = _LegalText(
+    kind: $checkedConvert('kind', (v) => v as String),
+    version: $checkedConvert('version', (v) => v as String),
+    language: $checkedConvert('language', (v) => v as String),
+    body: $checkedConvert('body', (v) => v as String),
+  );
+  return val;
+});
+
 _VideoCard _$VideoCardFromJson(Map<String, dynamic> json) => $checkedCreate(
   '_VideoCard',
   json,

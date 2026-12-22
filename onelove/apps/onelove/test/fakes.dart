@@ -25,7 +25,15 @@ VideoCard card(int n, {bool liked = false}) => VideoCard(
 
 /// The server, as far as the app can see it.
 class FakeApi implements Api {
-  new({this.signedInAs, this.people = 6});
+  new({this.signedInAs, this.people = 6, this.step = OnboardingStep.done});
+
+  /// Where the signed-in person is in signing up.
+  OnboardingStep step;
+  bool failStep = false;
+
+  /// What they answered, as "kind version yes" or "kind version no".
+  final consents = <String>[];
+  String textVersion = 'v1';
 
   String? signedInAs;
 
@@ -51,6 +59,49 @@ class FakeApi implements Api {
   Future<void> signIn(String email, String password) async => _users.add(signedInAs = email);
   @override
   Future<void> signOut() async => _users.add(signedInAs = null);
+
+  @override
+  Future<bool> sendCode(String email) async {
+    calls.add('code to $email');
+    return email != 'again@onelove.test';
+  }
+
+  @override
+  Future<bool> verifyCode(String email, String code) async {
+    if (code != '123456') return false;
+    _users.add(signedInAs = email);
+    return true;
+  }
+
+  @override
+  Future<OnboardingStep> onboardingStep() async => failStep ? throw Exception('offline') : step;
+
+  @override
+  Future<OnboardingStep> setBirthdate(DateTime date) async {
+    calls.add('born ${date.year}-${date.month}-${date.day}');
+    return step = ageToday(date) < 18 ? OnboardingStep.tooYoung : OnboardingStep.terms;
+  }
+
+  @override
+  Future<OnboardingStep> setConsent(LegalText text, {required bool granted}) async {
+    if (text.version != textVersion) throw Exception('not the current version');
+    consents.add('${text.kind} ${text.version} ${granted ? 'yes' : 'no'}');
+    if (step == OnboardingStep.done) return step;
+    return step = switch (text.kind) {
+      LegalText.privacy => OnboardingStep.biometricMatching,
+      LegalText.biometricMatching => OnboardingStep.recording,
+      _ => step,
+    };
+  }
+
+  @override
+  Future<LegalText> legalText(String kind) async =>
+      LegalText(kind: kind, version: textVersion, language: 'en', body: '# About $kind\nText of $kind.');
+
+  @override
+  Future<bool> biometricMatching() async => consents
+      .lastWhere((answer) => answer.startsWith(LegalText.biometricMatching), orElse: () => 'no')
+      .endsWith('yes');
 
   @override
   Future<List<VideoCard>> feed({Iterable<String> exclude = const []}) async => [
@@ -161,6 +212,12 @@ extension PumpApp on WidgetTester {
     );
     await settle();
     return player;
+  }
+
+  Future<void> tapText(String label) async {
+    await ensureVisible(find.text(label));
+    await tap(find.text(label));
+    await settle();
   }
 
   /// pumpAndSettle never returns while a video plays: its position is polled on a timer.

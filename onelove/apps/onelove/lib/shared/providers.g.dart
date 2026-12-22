@@ -91,6 +91,149 @@ abstract class _$UserId extends $Notifier<String?> {
   }
 }
 
+/// The next step of signing up. Never loads while signed out.
+
+@ProviderFor(Onboarding)
+final onboardingProvider = OnboardingProvider._();
+
+/// The next step of signing up. Never loads while signed out.
+final class OnboardingProvider extends $AsyncNotifierProvider<Onboarding, OnboardingStep> {
+  /// The next step of signing up. Never loads while signed out.
+  OnboardingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'onboardingProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$onboardingHash();
+
+  @$internal
+  @override
+  Onboarding create() => Onboarding();
+}
+
+String _$onboardingHash() => r'f5949674b22ed5f525129f676f1bcf335fa0b89c';
+
+/// The next step of signing up. Never loads while signed out.
+
+abstract class _$Onboarding extends $AsyncNotifier<OnboardingStep> {
+  FutureOr<OnboardingStep> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<OnboardingStep>, OnboardingStep>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<OnboardingStep>, OnboardingStep>,
+              AsyncValue<OnboardingStep>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(legalText)
+final legalTextProvider = LegalTextFamily._();
+
+final class LegalTextProvider extends $FunctionalProvider<AsyncValue<LegalText>, LegalText, FutureOr<LegalText>>
+    with $FutureModifier<LegalText>, $FutureProvider<LegalText> {
+  LegalTextProvider._({required LegalTextFamily super.from, required String super.argument})
+    : super(
+        retry: null,
+        name: r'legalTextProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$legalTextHash();
+
+  @override
+  String toString() {
+    return r'legalTextProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<LegalText> $createElement($ProviderPointer pointer) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<LegalText> create(Ref ref) {
+    final argument = this.argument as String;
+    return legalText(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LegalTextProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$legalTextHash() => r'b6112d6f5875f6c5336f45d3066a5658b73aaabd';
+
+final class LegalTextFamily extends $Family with $FunctionalFamilyOverride<FutureOr<LegalText>, String> {
+  LegalTextFamily._()
+    : super(
+        retry: null,
+        name: r'legalTextProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  LegalTextProvider call(String kind) => LegalTextProvider._(argument: kind, from: this);
+
+  @override
+  String toString() => r'legalTextProvider';
+}
+
+@ProviderFor(biometricMatching)
+final biometricMatchingProvider = BiometricMatchingProvider._();
+
+final class BiometricMatchingProvider extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
+    with $FutureModifier<bool>, $FutureProvider<bool> {
+  BiometricMatchingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'biometricMatchingProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$biometricMatchingHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<bool> create(Ref ref) {
+    return biometricMatching(ref);
+  }
+}
+
+String _$biometricMatchingHash() => r'18221654011993f81dd95f555f363940fb06b175';
+
 @ProviderFor(likedVideos)
 final likedVideosProvider = LikedVideosProvider._();
 

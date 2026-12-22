@@ -10,9 +10,66 @@ class Api {
   String? get userId => _client.auth.currentUser?.id;
   Stream<String?> get userIds => _client.auth.onAuthStateChange.map((state) => state.session?.user.id);
 
+  /// For the seeded test users only. Everyone else has no password.
   Future<void> signIn(String email, String password) =>
       _client.auth.signInWithPassword(email: email, password: password);
+
+  /// Emails a code, which creates the account if there is none. The answer is the same either way.
+  /// False if one was sent less than a minute ago.
+  Future<bool> sendCode(String email) =>
+      _unless('over_email_send_rate_limit', () => _client.auth.signInWithOtp(email: email));
+
+  /// False if the code is wrong or too old.
+  Future<bool> verifyCode(String email, String code) =>
+      _unless('otp_expired', () => _client.auth.verifyOTP(email: email, token: code, type: OtpType.email));
+
+  Future<bool> _unless(String code, Future<void> Function() action) async {
+    try {
+      await action();
+      return true;
+    } on AuthException catch (error) {
+      if (error.code == code) return false;
+      rethrow;
+    }
+  }
+
   Future<void> signOut() => _client.auth.signOut();
+
+  Future<OnboardingStep> onboardingStep() => _step('get_onboarding_step');
+
+  /// Can be done once. Returns what comes next, like [setConsent].
+  Future<OnboardingStep> setBirthdate(DateTime date) =>
+      _step('set_birthdate', {'birthdate': date.toIso8601String().substring(0, 10)});
+
+  Future<OnboardingStep> setConsent(LegalText text, {required bool granted}) =>
+      _step('set_consent', {'kind': text.kind, 'version': text.version, 'language': text.language, 'granted': granted});
+
+  Future<OnboardingStep> _step(String function, [Map<String, dynamic>? params]) async =>
+      OnboardingStep.fromKey(await _client.rpc<String>(function, params: params));
+
+  /// The version in force: `order` puts the newest first. Works signed out too.
+  /// ponytail: English only, until the app is translated.
+  Future<LegalText> legalText(String kind) async => LegalText.fromJson(
+    await _client
+        .from('legal_texts')
+        .select()
+        .eq('kind', kind)
+        .eq('language', 'en')
+        .order('published_at')
+        .limit(1)
+        .single(),
+  );
+
+  /// Whether this person lets us use their face and voice to suggest people.
+  Future<bool> biometricMatching() async {
+    final answers = await _client
+        .from('consents')
+        .select('granted')
+        .eq('kind', LegalText.biometricMatching)
+        .order('id')
+        .limit(1);
+    return answers.isNotEmpty && answers.single['granted'] as bool;
+  }
 
   /// The next people in the fair queue. [exclude]: people already loaded.
   Future<List<VideoCard>> feed({Iterable<String> exclude = const []}) async =>

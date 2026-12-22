@@ -87,3 +87,24 @@ Future<T?> attempt<T>(BuildContext context, Future<T> Function() action) async {
     return null;
   }
 }
+
+/// A narrow, scrolling column for one question at a time.
+class FormPage extends StatelessWidget {
+  const new({required this.children, super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 20, children: children),
+        ),
+      ),
+    );
+  }
+}

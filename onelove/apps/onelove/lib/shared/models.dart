@@ -3,6 +3,42 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'models.freezed.dart';
 part 'models.g.dart';
 
+/// What a signed-in person still has to do. The server decides; see `private.onboarding_step`.
+enum OnboardingStep {
+  birthdate('birthdate'),
+  terms('terms'),
+  biometricMatching('biometric_matching'),
+  recording('recording'),
+  done('done'),
+  tooYoung('too_young'),
+  suspended('suspended');
+
+  new(this.key);
+
+  factory fromKey(String key) => values.firstWhere((step) => step.key == key);
+
+  final String key;
+}
+
+/// Something people are asked to agree to, in the exact version they see.
+@Freezed(toJson: false)
+abstract class LegalText with _$LegalText {
+  const factory({required String kind, required String version, required String language, required String body}) =
+      _LegalText;
+
+  factory fromJson(Map<String, dynamic> json) => _$LegalTextFromJson(json);
+
+  static const terms = 'terms';
+  static const privacy = 'privacy';
+  static const biometricMatching = 'biometric_matching';
+}
+
+int ageToday(DateTime birthdate) {
+  final now = DateTime.now();
+  final hadBirthday = now.month > birthdate.month || (now.month == birthdate.month && now.day >= birthdate.day);
+  return now.year - birthdate.year - (hadBirthday ? 0 : 1);
+}
+
 /// A video and the person in it, as the feed and the Likes tab show them.
 @Freezed(toJson: false)
 abstract class VideoCard with _$VideoCard {
@@ -81,9 +117,5 @@ abstract class MyProfile with _$MyProfile {
   /// For display only: the server decides what Premium allows.
   bool get hasPremium => isPremium && (premiumUntil?.isAfter(DateTime.now()) ?? true);
 
-  int get age {
-    final now = DateTime.now();
-    final hadBirthday = now.month > birthdate.month || (now.month == birthdate.month && now.day >= birthdate.day);
-    return now.year - birthdate.year - (hadBirthday ? 0 : 1);
-  }
+  int get age => ageToday(birthdate);
 }

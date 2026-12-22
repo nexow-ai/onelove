@@ -45,8 +45,7 @@ void main() {
     testWidgets('dev can sign in as a test user, and sign out again', (tester) async {
       final api = FakeApi();
       await tester.pumpOneLove(api);
-      await tester.tap(find.text('Pick a test user'));
-      await tester.settle();
+      await tester.tapText('Pick a test user');
       await tester.tap(find.text('Marc'));
       await tester.settle();
       expect(api.signedInAs, 'user1@onelove.test');

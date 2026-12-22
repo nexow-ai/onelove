@@ -25,6 +25,15 @@ abstract final class OLTheme {
       ),
       scaffoldBackgroundColor: surface,
       splashFactory: NoSplash.splashFactory,
+      inputDecorationTheme: InputDecorationTheme(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        errorMaxLines: 3,
+        floatingLabelStyle: TextStyle(color: text),
+        enabledBorder: _outline(text),
+        focusedBorder: _outline(OLColors.blue),
+        errorBorder: _outline(pink),
+        focusedErrorBorder: _outline(pink),
+      ),
       textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: pink)),
       textTheme: TextTheme(
         displayLarge: OLText.display(44, color: text),
@@ -40,4 +49,9 @@ abstract final class OLTheme {
       ),
     );
   }
+
+  static OutlineInputBorder _outline(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(OLRadius.input),
+    borderSide: BorderSide(color: color, width: OLSticker.border),
+  );
 }
