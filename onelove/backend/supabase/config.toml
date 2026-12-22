@@ -32,11 +32,24 @@ objects_path = "./seed-media"
 
 [auth]
 site_url = "http://localhost:3000"
-# Sign-up arrives in Phase 2. Until then only the seeded users exist.
-enable_signup = false
+enable_signup = true
 
+# People sign in with a code, never a password (see forget_password in the sign_up migration).
 [auth.email]
 enabled = true
+enable_confirmations = true
+max_frequency = "60s"
+otp_length = 6
+otp_expiry = 600
+
+# A new address gets the first one, a known address the second.
+[auth.email.template.confirmation]
+subject = "Your OneLove code"
+content_path = "./supabase/templates/code.html"
+
+[auth.email.template.magic_link]
+subject = "Your OneLove code"
+content_path = "./supabase/templates/code.html"
 
 # Turned off until a phase needs them (realtime: Phase 7, edge functions: Phase 9).
 [realtime]
