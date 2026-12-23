@@ -9,6 +9,8 @@ enum OnboardingStep {
   terms('terms'),
   biometricMatching('biometric_matching'),
   recording('recording'),
+  processing('processing'),
+  profile('profile'),
   done('done'),
   tooYoung('too_young'),
   suspended('suspended');
@@ -88,7 +90,11 @@ abstract class MyVideo with _$MyVideo {
     required String status,
     required int views,
     required int likes,
+    String? videoUrl,
     String? posterUrl,
+
+    /// Why it was turned down: liveness, too_short, too_long, unreadable, expired, failed or review.
+    String? rejectReason,
 
     /// 0 to 10. Null until enough people have watched.
     double? score,

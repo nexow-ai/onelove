@@ -81,17 +81,29 @@ _WaitingLine _$WaitingLineFromJson(Map<String, dynamic> json) =>
       return val;
     });
 
-_MyVideo _$MyVideoFromJson(Map<String, dynamic> json) => $checkedCreate('_MyVideo', json, ($checkedConvert) {
-  final val = _MyVideo(
-    videoId: $checkedConvert('video_id', (v) => v as String),
-    status: $checkedConvert('status', (v) => v as String),
-    views: $checkedConvert('views', (v) => (v as num).toInt()),
-    likes: $checkedConvert('likes', (v) => (v as num).toInt()),
-    posterUrl: $checkedConvert('poster_url', (v) => v as String?),
-    score: $checkedConvert('score', (v) => (v as num?)?.toDouble()),
-  );
-  return val;
-}, fieldKeyMap: const {'videoId': 'video_id', 'posterUrl': 'poster_url'});
+_MyVideo _$MyVideoFromJson(Map<String, dynamic> json) => $checkedCreate(
+  '_MyVideo',
+  json,
+  ($checkedConvert) {
+    final val = _MyVideo(
+      videoId: $checkedConvert('video_id', (v) => v as String),
+      status: $checkedConvert('status', (v) => v as String),
+      views: $checkedConvert('views', (v) => (v as num).toInt()),
+      likes: $checkedConvert('likes', (v) => (v as num).toInt()),
+      videoUrl: $checkedConvert('video_url', (v) => v as String?),
+      posterUrl: $checkedConvert('poster_url', (v) => v as String?),
+      rejectReason: $checkedConvert('reject_reason', (v) => v as String?),
+      score: $checkedConvert('score', (v) => (v as num?)?.toDouble()),
+    );
+    return val;
+  },
+  fieldKeyMap: const {
+    'videoId': 'video_id',
+    'videoUrl': 'video_url',
+    'posterUrl': 'poster_url',
+    'rejectReason': 'reject_reason',
+  },
+);
 
 _MyProfile _$MyProfileFromJson(Map<String, dynamic> json) => $checkedCreate(
   '_MyProfile',
