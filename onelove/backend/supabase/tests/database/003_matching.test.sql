@@ -27,8 +27,8 @@ insert into auth.users (id, email) select pg_temp.person(n), n || '@pgtap.exampl
 insert into profiles (id, display_name, birthdate, gender, status)
 select pg_temp.person(n), 'P' || n, '1995-01-01', 'nonbinary', 'live' from generate_series(1, 9) n;
 insert into user_prefs (user_id) select pg_temp.person(n) from generate_series(1, 9) n;
-insert into videos (id, user_id, status, video_path, poster_path, poster_blur)
-select pg_temp.video(n), pg_temp.person(n), 'ready', n || '.mp4', n || '.jpg', 'blur' || n from generate_series(1, 9) n;
+insert into videos (id, user_id, status, poster_blur)
+select pg_temp.video(n), pg_temp.person(n), 'ready', 'blur' || n from generate_series(1, 9) n;
 
 -- Likes
 select is(pg_temp.likes(1, 2), null, 'a one-sided like is no match');
@@ -65,7 +65,7 @@ select pg_temp.end_of(1, 3);
 select is(pg_temp.state(1, 4) || ',' || pg_temp.state(1, 6), 'waiting,active', 'the oldest match with both sides free is next');
 
 -- A pair matches once
-insert into videos (id, user_id, status, video_path, poster_path) values (pg_temp.video(12), pg_temp.person(2), 'ready', '12.mp4', '12.jpg');
+insert into videos (id, user_id, status) values (pg_temp.video(12), pg_temp.person(2), 'ready');
 select is(pg_temp.likes(1, 12), null, 'a new like does not bring an ended match back');
 select is(pg_temp.state(1, 2), 'ended', 'it stays ended');
 select is((select count(*)::int from get_feed(20) where user_id = pg_temp.person(2)), 0, 'and they leave the feed');

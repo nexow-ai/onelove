@@ -29,8 +29,8 @@ select id, case gender when 'man' then '{{woman}}' else '{{man}}' end::text[],
   case when {picky} then greatest(18, private.age(birthdate) - 8) else 18 end,
   case when {picky} then private.age(birthdate) + 8 else 99 end
 from public.profiles;
-insert into public.videos (user_id, status, video_path, poster_path)
-select id, 'ready', id || '.mp4', id || '.jpg' from public.profiles;
+insert into public.videos (user_id, status)
+select id, 'ready' from public.profiles;
 """
 
 WATCH = """

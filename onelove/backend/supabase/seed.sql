@@ -2,6 +2,11 @@
 -- Emails are user<N>@onelove.test. apps/onelove/lib/dev/sign_in_screen.dart lists the first six.
 -- Their clips are drawn by tool/seed_media.py.
 
+-- Local values only. Production: a random key with vault.create_secret, the same one in the Cloudflare
+-- Worker, and a password for the worker role, all set in the dashboard.
+select vault.create_secret('local-only-media-key', 'media_signing_key');
+alter role worker login password 'local-worker';
+
 create temp table person (n int primary key, id uuid default gen_random_uuid(), name text, gender text, job text);
 insert into person (n, name, gender, job) values
   (1, 'Marc', 'man', 'architect'),       (2, 'Laia', 'woman', 'designer'),
@@ -60,8 +65,9 @@ select id, case
 from person;
 
 -- One video each, plus a second one for four people. Some are past the 50 views that make a score.
-insert into public.videos (user_id, status, duration_s, video_path, poster_path, poster_blur, views, likes, created_at)
-select p.id, 'ready', 4, to_char(v, 'FM00') || '.mp4', to_char(v, 'FM00') || '.jpg',
+-- The ids name their folders in seed-media/, drawn by `make seed-media`.
+insert into public.videos (id, user_id, status, duration_s, media_stored, poster_blur, views, likes, created_at)
+select ('00000000-0000-4000-8000-' || lpad(v::text, 12, '0'))::uuid, p.id, 'ready', 4, true,
   'data:image/jpeg;base64,' || (array[
     '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAgABIDASIAAhEBAxEB/8QAGQAAAgMBAAAAAAAAAAAAAAAAAAIEBQYD/8QAIRAAAgIBBAIDAAAAAAAAAAAAAQMAAgQFERITISIxMmH/xAAYAQACAwAAAAAAAAAAAAAAAAAEBQIDBv/EAB0RAAIBBQEBAAAAAAAAAAAAAAECAAMEERIhEwX/2gAMAwEAAhEDEQA/AL+960G9iAIq3LZ9LAyn1XtyjVCr8eUj4WJkabkirGmwt+ywuA2sctUw+mJpISP2wk8QjQzPZ72Vyl2Wfg+YrslrdQoSfUCc3W5Xig7WBjFfmqy+hPYmr3gFzwczLoO8QkAMOwhBfMzQCqk//9k=',
     '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAgABIDASIAAhEBAxEB/8QAGQAAAgMBAAAAAAAAAAAAAAAAAAUBBAYD/8QAIRAAAgICAQQDAAAAAAAAAAAAAQIAAwQRBRITITEyYXH/xAAWAQEBAQAAAAAAAAAAAAAAAAADBQT/xAAdEQACAgIDAQAAAAAAAAAAAAAAAgERAxIEExRR/9oADAMBAAIRAxEAPwBmzqg2xAEhLUs+DAxVnizLYUVv07nGjDv4y8B7SwaVm5ELljGDCTK7D6Eq9/7hNekh2Z7LzjRl1uG158wyuUOTnoA+1Amf5S5nyCN+pWotZblbZ9yVmdfVv8HW+ujbi/x7hFS3npH5CXd0MtSf/9k=',
