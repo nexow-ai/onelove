@@ -3,9 +3,14 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 APP := apps/onelove
 DEV := -t lib/main_dev.dart --dart-define-from-file=env/dev.json
+# The worker against the local stack: Supabase Storage stands in for R2, keys from `supabase status`.
+WORKER_ENV := eval "$$(cd backend && supabase status -o env 2>/dev/null)" \
+	&& export DATABASE_URL=postgresql://worker:local-worker@127.0.0.1:55322/postgres MEDIA_SIGNING_KEY=local-only-media-key \
+	&& for s in RAW MEDIA; do export $${s}_S3_URL=$$STORAGE_S3_URL $${s}_S3_KEY_ID=$$S3_PROTOCOL_ACCESS_KEY_ID \
+		$${s}_S3_SECRET=$$S3_PROTOCOL_ACCESS_KEY_SECRET $${s}_S3_REGION=$$S3_PROTOCOL_REGION; done
 
-.PHONY: help setup codegen db seed-media web android format format-check analyze test test-app test-ui \
-        test-db test-concurrency test-sign-up test-fairness test-worker goldens check icons site test-site
+.PHONY: help setup codegen db seed-media worker web android format format-check analyze test test-app test-ui \
+        test-db test-concurrency test-sign-up test-fairness test-worker test-pipeline goldens check icons site test-site
 
 help: ## List the available targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -28,11 +33,14 @@ db: seed-media ## Start local Supabase and reset it to the test users (Studio: h
 seed-media: ## Draw the test users' videos (needs ffmpeg)
 	uv run -q tool/seed_media.py
 
+worker: ## Check recordings, and serve media on :55330 as the CDN would (local Supabase must run)
+	$(WORKER_ENV) && cd backend/worker && uv run uvicorn app.main:app --port 55330
+
 web: ## Run the app in Chrome
 	cd $(APP) && flutter run -d chrome $(DEV)
 
 android: ## Run the app on a connected Android device or emulator
-	adb reverse tcp:55321 tcp:55321
+	adb reverse tcp:55321 tcp:55321 && adb reverse tcp:55330 tcp:55330
 	cd $(APP) && flutter run --flavor dev $(DEV)
 
 site: ## Run the landing page (onelove.wtf) at http://localhost:4321
@@ -57,8 +65,12 @@ test-app: ## App widget tests
 test-ui: ## Design system tests, goldens included
 	cd packages/onelove_ui && flutter test
 
-test-worker: ## Worker tests
-	cd backend/worker && uv run -q pytest -q
+test-worker: ## Worker and media CDN tests
+	cd backend/worker && uv run -q pytest -q -m "not pipeline"
+	node --test backend/media/*.test.js
+
+test-pipeline: ## Check two recorded clips end to end (local Supabase must run; downloads the whisper model once)
+	$(WORKER_ENV) && cd backend/worker && uv run -q pytest -q -m pipeline
 
 test-site: ## Type-check and build the landing page
 	cd site && npm run check && npm run build
@@ -75,7 +87,7 @@ test-sign-up: ## Sign up through the real API, and try to break in
 test-fairness: ## Simulate 1,000 people in the fair queue, about two minutes
 	uv run -q backend/supabase/tests/fairness.py
 
-test: test-app test-ui test-worker test-site test-db test-concurrency test-sign-up ## All tests except the fairness simulation
+test: test-app test-ui test-worker test-site test-db test-concurrency test-sign-up test-pipeline ## All but the fairness simulation
 
 check: format-check analyze test ## Everything to run before a pull request
 

@@ -2,9 +2,11 @@
 # requires-python = ">=3.12"
 # dependencies = ["psycopg[binary]>=3.2"]
 # ///
-"""Do parallel likes and endings respect the one-match rule? pgTAP runs in one session, so it can't tell.
+"""Do parallel likes and endings respect the one-match rule, and do parallel workers each get their own
+video? pgTAP runs in one session, so it can't tell.
 
-Run with `make test-concurrency`. Adds its own users to the local database and removes them again.
+Run with `make test-concurrency`. Adds its own users to the local database and removes them again. The
+workers also take any other upload waiting there.
 """
 
 import os
@@ -15,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 import psycopg
 
 DB = os.environ.get("DB_URL", "postgresql://postgres:postgres@127.0.0.1:55322/postgres")
+WORKER_DB = os.environ.get("WORKER_DB_URL", "postgresql://worker:local-worker@127.0.0.1:55322/postgres")
 DOMAIN = "concurrency.example.test"
 
 
@@ -29,8 +32,8 @@ def add_users(db, count):
             (user,),
         )
         db.execute(
-            "insert into public.videos (id, user_id, status, video_path, poster_path) values (%s, %s, 'ready', %s, %s)",
-            (video, user, f"{video}.mp4", f"{video}.jpg"),
+            "insert into public.videos (id, user_id, status) values (%s, %s, 'ready')",
+            (video, user),
         )
     return users
 
@@ -113,10 +116,37 @@ def many_matches_end(db):
     assert ended == 64, f"only {ended} of 64 matches ever became active"
 
 
+def workers_never_share_a_video(db):
+    [(user, _)] = add_users(db, 1)
+    videos = {uuid.uuid4() for _ in range(10)}
+    for video in videos:
+        db.execute(
+            "insert into public.videos (id, user_id, status, liveness_words, raw_path, uploaded_at)"
+            " values (%s, %s, 'uploaded', '{piano,cactus}', %s, now())",
+            (video, user, f"{user}/{video}.mp4"),
+        )
+    start = threading.Barrier(20)
+
+    def claim(_):
+        with psycopg.connect(WORKER_DB) as worker:
+            start.wait(timeout=30)
+            return [row[0] for row in worker.execute("select video_id from private.claim_video()")]
+
+    with ThreadPoolExecutor(20) as pool:
+        claimed = [video for rows in pool.map(claim, range(20)) for video in rows]
+    assert len(claimed) == len(set(claimed)), "two workers got the same video"
+    assert videos <= set(claimed), f"{len(videos - set(claimed))} uploads were not taken"
+
+
 if __name__ == "__main__":
     with psycopg.connect(DB, autocommit=True) as db:
         try:
-            for scenario in (everyone_likes_one_person, pairs_like_each_other, many_matches_end):
+            for scenario in (
+                everyone_likes_one_person,
+                pairs_like_each_other,
+                many_matches_end,
+                workers_never_share_a_video,
+            ):
                 scenario(db)
                 print("ok  ", scenario.__name__.replace("_", " "))
         finally:

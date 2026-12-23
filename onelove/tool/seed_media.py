@@ -2,19 +2,25 @@
 # requires-python = ">=3.12"
 # dependencies = ["pillow>=11"]
 # ///
-"""Draws a short video and poster for every seeded person: brand gradients and cartoon faces, nobody real.
+"""Draws a short video for every seeded person: brand gradients and cartoon faces, nobody real.
 
-Run with `make seed-media`. Needs ffmpeg. Files that already exist are kept.
+Each becomes HLS and a poster in seed-media/{video_id}/, made by the worker's own code, like a real
+recording. Run with `make seed-media`. Needs ffmpeg. Videos that already exist are kept.
 """
 
 import random
 import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-OUT = Path(__file__).parent.parent / "backend/supabase/seed-media"
+ROOT = Path(__file__).parent.parent
+sys.path.insert(0, str(ROOT / "backend/worker"))
+from app.media import transcode
+
+OUT = ROOT / "backend/supabase/seed-media"
 VIDEOS = 44  # as many as seed.sql uses
 SIZE = W, H = 540, 960
 
@@ -49,16 +55,14 @@ def person(rng):
 
 
 def make(number):
-    video, poster = OUT / f"{number:02}.mp4", OUT / f"{number:02}.jpg"
-    if video.exists() and poster.exists():
+    folder = OUT / f"00000000-0000-4000-8000-{number:012}"  # the ids seed.sql gives
+    if (folder / "master.m3u8").exists():
         return
     rng = random.Random(number)
-    background, face = OUT / f"{number:02}-bg.png", OUT / f"{number:02}-face.png"
+    video, background, face = (OUT / f"{number:02}{end}" for end in (".mp4", "-bg.png", "-face.png"))
     back, front = gradient(*BACKGROUNDS[number % 3]), person(rng)
     back.save(background)
     front.save(face)
-    back.paste(front, mask=front)
-    back.save(poster, quality=80)
     # The person sways and a quiet note plays, so playback, looping and sound can be checked.
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-threads", "2"]
@@ -69,12 +73,15 @@ def make(number):
         + ["-c:a", "aac", "-b:a", "48k", "-movflags", "+faststart", "-shortest", video],
         check=True,
     )
-    background.unlink()
-    face.unlink()
+    transcode(video, folder, min(SIZE))
+    for temporary in (video, background, face):
+        temporary.unlink()
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    for old in [*OUT.glob("*.mp4"), *OUT.glob("*.jpg")]:  # the layout before Phase 3
+        old.unlink()
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(make, range(1, VIDEOS + 1)))
     print(f"{VIDEOS} videos in {OUT}")

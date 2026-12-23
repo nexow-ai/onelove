@@ -1,0 +1,11 @@
+# The media CDN: a Cloudflare Worker in front of an R2 bucket in the EU.
+# Deploy from this folder with `npx wrangler deploy`. Its key, the same value as `media_signing_key` in
+# Supabase Vault: `npx wrangler secret put MEDIA_SIGNING_KEY`.
+name = "onelove-media"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "onelove-media"
+jurisdiction = "eu"

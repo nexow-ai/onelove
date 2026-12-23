@@ -12,7 +12,7 @@ $$ select ('00000000-0000-0000-0000-0000000000' || lpad(n::text, 2, '0'))::uuid 
 create function pg_temp.video(n int) returns uuid language sql as
 $$ select ('10000000-0000-0000-0000-0000000000' || lpad(n::text, 2, '0'))::uuid $$;
 create function pg_temp.feed() returns text language sql as
-$$ select string_agg(display_name, ',' order by n) from get_feed() with ordinality f(video_id, user_id, display_name, age, city, job, interests, looking_for, distance_km, video_path, poster_path, liked_by_me, n) $$;
+$$ select string_agg(display_name, ',' order by n) from get_feed() with ordinality f(video_id, user_id, display_name, age, city, job, interests, looking_for, distance_km, video_url, poster_url, liked_by_me, n) $$;
 
 delete from auth.users; -- the seed; rolled back below
 
@@ -24,8 +24,8 @@ select pg_temp.person(n), 'P' || n, '1995-01-01', case n when 1 then 'man' else 
 from generate_series(1, 6) n;
 insert into user_prefs (user_id, genders)
 select pg_temp.person(n), case n when 1 then '{woman}' else '{man}' end::text[] from generate_series(1, 6) n;
-insert into videos (id, user_id, status, video_path, poster_path, views)
-select pg_temp.video(n), pg_temp.person(n), 'ready', n || '.mp4', n || '.jpg', 10 from generate_series(1, 6) n;
+insert into videos (id, user_id, status, views)
+select pg_temp.video(n), pg_temp.person(n), 'ready', 10 from generate_series(1, 6) n;
 
 select pg_temp.sign_in(1);
 select is(pg_temp.feed(), 'P2,P3,P4,P5,P6', 'fewest views per day come first');
@@ -40,9 +40,9 @@ select is((select count(*)::int from get_feed(2)), 2, 'max_items limits the page
 select is((select string_agg(display_name, ',') from get_feed(10, array[pg_temp.person(5), pg_temp.person(2), null])),
   'P3,P4,P6', 'people already loaded are left out');
 
-insert into videos (id, user_id, status, video_path, poster_path, views)
-values (pg_temp.video(20), pg_temp.person(5), 'ready', '20.mp4', '20.jpg', 3),
-       (pg_temp.video(21), pg_temp.person(5), 'processing', null, null, 0);
+insert into videos (id, user_id, status, views)
+values (pg_temp.video(20), pg_temp.person(5), 'ready', 3),
+       (pg_temp.video(21), pg_temp.person(5), 'processing', 0);
 select is((select video_id from get_feed(1)), pg_temp.video(20), 'a person is shown with their least-viewed ready video');
 
 -- Preferences work both ways
@@ -87,8 +87,8 @@ select is((select score from get_my_videos()), 5.0, 'score is 10 x likes / views
 select is(pg_temp.feed(), 'P3,P6', 'free viewers see every score');
 update profiles set is_premium = true where id = pg_temp.person(1);
 select is(pg_temp.feed(), 'P3', 'Premium viewers see scores from one below their own');
-insert into videos (id, user_id, status, video_path, poster_path, views, likes)
-values (pg_temp.video(22), pg_temp.person(6), 'ready', '22.mp4', '22.jpg', 49, 0);
+insert into videos (id, user_id, status, views, likes)
+values (pg_temp.video(22), pg_temp.person(6), 'ready', 49, 0);
 select is(pg_temp.feed(), 'P3,P6', 'and videos too new to have a score');
 
 select * from finish();

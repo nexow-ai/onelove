@@ -11,9 +11,9 @@ insert into profiles (id, display_name, birthdate, gender, status)
 select ('00000000-0000-0000-0000-00000000000' || n)::uuid, 'P' || n, '1995-01-01', 'woman', 'live' from generate_series(1, 3) n;
 insert into user_prefs (user_id)
 select ('00000000-0000-0000-0000-00000000000' || n)::uuid from generate_series(1, 3) n;
-insert into videos (id, user_id, status, video_path, poster_path, poster_blur)
+insert into videos (id, user_id, status, poster_blur)
 select ('10000000-0000-0000-0000-00000000000' || n)::uuid, ('00000000-0000-0000-0000-00000000000' || n)::uuid,
-  'ready', n || '.mp4', n || '.jpg', 'blur' || n from generate_series(1, 3) n;
+  'ready', 'blur' || n from generate_series(1, 3) n;
 
 -- 1 and 2 are matched; 3 and 1 like each other too, so that match has to wait.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002"}', true);
@@ -56,7 +56,8 @@ select set_eq(
   $$select p.proname::text from pg_proc p where p.pronamespace = 'public'::regnamespace
       and has_function_privilege('authenticated', p.oid, 'execute')$$,
   array['get_feed', 'record_view', 'like_video', 'unlike_video', 'end_match', 'get_liked_videos',
-        'get_my_matches', 'get_waiting_line', 'get_my_videos', 'get_onboarding_step', 'set_birthdate', 'set_consent'],
+        'get_my_matches', 'get_waiting_line', 'get_my_videos', 'get_onboarding_step', 'set_birthdate', 'set_consent',
+        'start_recording', 'finish_recording'],
   'exactly these functions are callable');
 select is_empty(
   $$select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity$$,

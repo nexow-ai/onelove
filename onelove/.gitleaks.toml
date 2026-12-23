@@ -4,3 +4,7 @@ useDefault = true
 [[allowlists]]
 description = "The publishable key every local Supabase starts with. It opens nothing outside 127.0.0.1."
 regexes = ['''sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH''']
+
+[[allowlists]]
+description = "Local-only values from seed.sql: the media signing key and the worker's password on 127.0.0.1."
+regexes = ['''local-only-media-key''', '''local-worker''']
