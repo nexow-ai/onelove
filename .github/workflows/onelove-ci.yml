@@ -77,6 +77,11 @@ jobs:
       # The tests don't play videos, so an empty folder is enough.
       - run: mkdir -p supabase/seed-media && supabase start -x studio,postgres-meta,imgproxy
         working-directory: onelove/backend
+      # Auth fetches the email templates from Kong when it starts, 10 s later, then every 9 minutes. When Kong
+      # is slower than that, codes go out in Supabase's default email, which has a link. Kong is up now.
+      - run: |
+          docker restart supabase_auth_onelove
+          timeout 60 bash -c 'until docker inspect -f "{{.State.Health.Status}}" supabase_auth_onelove | grep -qx healthy; do sleep 1; done'
       - run: make test-db
       - run: make test-concurrency
       - run: make test-sign-up

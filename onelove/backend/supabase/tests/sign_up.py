@@ -64,7 +64,7 @@ def sign_in(email):
     """Asks for a code, reads it from the inbox and returns the access token."""
     ask_for_code(email)
     mail = read_mail(email)
-    assert "http" not in mail, "the email should have a code and no links"
+    assert "http" not in mail, f"the email should have a code and no links:\n{mail}"
     status, session = verify(email, re.search(r"\b\d{6}\b", mail).group())
     assert status == 200, session
     return session["access_token"]

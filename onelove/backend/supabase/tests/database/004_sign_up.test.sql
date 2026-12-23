@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(31);
+select plan(33);
 
 delete from auth.users; -- the seed; rolled back below
 delete from legal_texts;
@@ -33,6 +33,16 @@ select is(set_birthdate(pg_temp.years_ago(18, 1)), 'too_young', '18 tomorrow is 
 select is((select birthdate from profiles where id = auth.uid()), null, 'a minor''s birthdate is not kept');
 select is(set_birthdate('1990-01-01'), 'too_young', 'trying an older birthdate does not help');
 select throws_ok($$select set_consent('terms', 'v1', 'en', true)$$, '42501', null, 'a minor cannot go on');
+
+-- The age check uses Barcelona's date in every session, not only in set_birthdate. At any moment Pago
+-- Pago is a day behind Barcelona or Kiritimati a day ahead.
+set local timezone = 'Pacific/Pago_Pago';
+select lives_ok($$update profiles set birthdate = birthdate where id = pg_temp.person(1)$$,
+  '18 today in Barcelona stays an adult where it is still yesterday');
+set local timezone = 'Pacific/Kiritimati';
+select throws_ok($$update profiles set birthdate = pg_temp.years_ago(18, 1) where id = pg_temp.person(2)$$,
+  '23514', null, '18 tomorrow in Barcelona is a minor where it is already tomorrow');
+reset timezone;
 select throws_ok(
   $$insert into profiles (id, birthdate) values (pg_temp.person(5), pg_temp.years_ago(17))$$,
   '23514', null, 'the table refuses minors too');
