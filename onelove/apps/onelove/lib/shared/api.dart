@@ -1,11 +1,15 @@
+import 'package:camera/camera.dart' show XFile;
+import 'package:http/http.dart' as http;
 import 'package:onelove/shared/models.dart';
+import 'package:onelove/shared/upload.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Everything the app asks the server. Who is shown, matched or made to wait is decided there.
 class Api {
-  new(this._client);
+  new(this._client, [http.Client? httpClient]) : _http = httpClient ?? http.Client();
 
   final SupabaseClient _client;
+  final http.Client _http;
 
   String? get userId => _client.auth.currentUser?.id;
   Stream<String?> get userIds => _client.auth.onAuthStateChange.map((state) => state.session?.user.id);
@@ -97,20 +101,25 @@ class Api {
 
   Future<void> endMatch(String matchId) => _client.rpc<void>('end_match', params: {'match_id': matchId});
 
-  /// Calls a function and adds a signed `video_url` and `poster_url` next to the storage paths.
-  Future<List<Map<String, dynamic>>> _rows(String function, [Map<String, dynamic>? params]) async {
-    final rows = (await _client.rpc<List<dynamic>>(function, params: params)).cast<Map<String, dynamic>>();
-    const media = {'video_path': 'video_url', 'poster_path': 'poster_url'};
-    final paths = {
-      for (final row in rows)
-        for (final key in media.keys) ?row[key] as String?,
-    };
-    if (paths.isEmpty) return rows;
-
-    final signed = await _client.storage.from('videos').createSignedUrlsResult(paths.toList(), 3600);
-    final urls = {for (final file in signed.whereType<SignedUrlSuccess>()) file.path: file.signedUrl};
-    return [
-      for (final row in rows) {...row, for (final MapEntry(:key, :value) in media.entries) value: urls[row[key]]},
-    ];
+  /// A new recording, and the two words to say in it.
+  Future<({String videoId, List<String> words})> startRecording() async {
+    final row = (await _rows('start_recording')).single;
+    return (videoId: row['video_id'] as String, words: (row['words'] as List<dynamic>).cast<String>());
   }
+
+  /// Into the private `raw` bucket, at the place start_recording reserved.
+  Future<void> uploadRecording(String videoId, XFile file, {void Function(double done)? onProgress}) => uploadResumable(
+    _http,
+    endpoint: Uri.parse('${_client.storage.url}/upload/resumable'),
+    headers: {..._client.storage.headers, 'Authorization': 'Bearer ${_client.auth.currentSession!.accessToken}'},
+    bucket: 'raw',
+    objectName: '${_client.auth.currentUser!.id}/$videoId.mp4',
+    file: file,
+    onProgress: onProgress,
+  );
+
+  Future<OnboardingStep> finishRecording(String videoId) => _step('finish_recording', {'video_id': videoId});
+
+  Future<List<Map<String, dynamic>>> _rows(String function, [Map<String, dynamic>? params]) async =>
+      (await _client.rpc<List<dynamic>>(function, params: params)).cast<Map<String, dynamic>>();
 }
