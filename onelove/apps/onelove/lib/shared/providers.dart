@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:onelove/shared/api.dart';
 import 'package:onelove/shared/models.dart';
@@ -42,6 +43,11 @@ class Onboarding extends _$Onboarding {
     }
   }
 
+  Future<void> finishRecording(String videoId) => _next((api) => api.finishRecording(videoId));
+
+  /// Asks again without showing a spinner, for steps that wait on the server.
+  Future<void> refresh() => _next((api) => api.onboardingStep());
+
   Future<void> _next(Future<OnboardingStep> Function(Api api) answer) async {
     final user = ref.read(userIdProvider);
     final step = await answer(ref.read(apiProvider));
@@ -49,6 +55,10 @@ class Onboarding extends _$Onboarding {
     if (ref.read(userIdProvider) == user) state = AsyncData(step);
   }
 }
+
+/// Videos are recorded in the app only (decision 003). The web says so.
+@Riverpod(keepAlive: true)
+bool recordsHere(Ref ref) => !kIsWeb;
 
 @riverpod
 Future<LegalText> legalText(Ref ref, String kind) => ref.watch(apiProvider).legalText(kind);

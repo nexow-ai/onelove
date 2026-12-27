@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onelove/features/legal/legal_screen.dart';
+import 'package:onelove/features/recording/record_screen.dart';
 import 'package:onelove/shared/models.dart';
 import 'package:onelove/shared/providers.dart';
 import 'package:onelove/shared/widgets.dart';
 import 'package:onelove_ui/onelove_ui.dart';
+import 'package:video_player/video_player.dart';
 
 /// Signing up, one step at a time. The server says which step; leaving and coming back continues there.
 class JoinScreen extends ConsumerWidget {
@@ -32,10 +36,12 @@ class JoinScreen extends ConsumerWidget {
             OnboardingStep.birthdate => const _Birthdate(),
             OnboardingStep.terms => const _Terms(),
             OnboardingStep.biometricMatching => const _BiometricMatching(),
-            // Phase 3 puts the camera here.
-            OnboardingStep.recording => const Message(
-              title: 'Next: your video',
-              text: 'You’ll record it live, right here. We’re still building this part.',
+            OnboardingStep.recording => const _Recording(),
+            OnboardingStep.processing => const _Processing(),
+            // Phase 4 puts the profile here.
+            OnboardingStep.profile => const Message(
+              title: 'Your video is approved',
+              text: 'Next: your profile. We’re still building this part.',
             ),
             OnboardingStep.tooYoung => const Message(
               title: 'OneLove is for adults',
@@ -188,4 +194,129 @@ class BiometricMatchingScreen extends StatelessWidget {
     appBar: AppBar(),
     body: SafeArea(child: _BiometricMatching(onDone: () => Navigator.pop(context))),
   );
+}
+
+class _Recording extends ConsumerWidget {
+  const new();
+
+  /// Why the last video was turned down, by `videos.reject_reason`.
+  static const _why = {
+    'liveness': 'We didn’t hear both words. Record again and say them clearly.',
+    'too_short': 'It was shorter than 20 seconds. Record one a bit longer.',
+    'too_long': 'It was longer than 2 minutes. Record a shorter one.',
+    'unreadable': 'We couldn’t open the file. Please record it again.',
+    'expired': 'It wasn’t sent in time. Record a new one.',
+    'failed': 'Something went wrong on our side. Please record it again.',
+    'review': 'Our team couldn’t approve it. Record a new one: just you, clearly visible, talking about yourself.',
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(recordsHereProvider)) {
+      return const Message(
+        title: 'Record your video in the app',
+        text: 'Videos are recorded live on a phone. Open OneLove on yours and sign in with the same email.',
+      );
+    }
+    final last = ref.watch(myVideosProvider).value?.firstOrNull;
+    final why = last?.status == 'rejected' ? _why[last?.rejectReason] : null;
+    return FormPage(
+      children: [
+        Text(why == null ? 'Next: your video' : 'Record a new video', style: Theme.of(context).textTheme.displaySmall),
+        if (why != null) Text(why),
+        const Text(
+          'Talk about yourself for 20 seconds to 2 minutes. Find good light and look at the camera. '
+          'We’ll show you two words to say: they show it’s really you, right now.',
+        ),
+        StickerButton(
+          label: why == null ? 'Record' : 'Record again',
+          onPressed: () =>
+              Navigator.of(context)
+                  .push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const RecordScreen())),
+        ),
+      ],
+    );
+  }
+}
+
+/// Waits for the checks and a person from the team. Asks again every 15 s and when the app comes back.
+class _Processing extends ConsumerStatefulWidget {
+  const new();
+
+  @override
+  ConsumerState<_Processing> createState() => _ProcessingState();
+}
+
+class _ProcessingState extends ConsumerState<_Processing> {
+  late final Timer _poll;
+  late final AppLifecycleListener _resume;
+
+  @override
+  void initState() {
+    super.initState();
+    _poll = Timer.periodic(const Duration(seconds: 15), (_) => _refresh());
+    _resume = AppLifecycleListener(onResume: _refresh);
+  }
+
+  void _refresh() {
+    ref.invalidate(myVideosProvider);
+    ref.read(onboardingProvider.notifier).refresh().ignore();
+  }
+
+  @override
+  void dispose() {
+    _poll.cancel();
+    _resume.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final url = ref.watch(myVideosProvider).value?.firstOrNull?.videoUrl;
+    return FormPage(
+      children: [
+        Text('We’re checking your video', style: Theme.of(context).textTheme.displaySmall),
+        const Text(
+          'Someone from our team watches every new video before it goes live. You can close the app meanwhile.',
+        ),
+        if (url == null)
+          const Text('It’s being prepared. You can watch it here in a minute.')
+        else
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 420),
+            child: _Watch(url, key: ValueKey(url)),
+          ),
+      ],
+    );
+  }
+}
+
+/// Your own video, as others will see it.
+class _Watch extends StatefulWidget {
+  const new(this.url, {super.key});
+
+  final String url;
+
+  @override
+  State<_Watch> createState() => _WatchState();
+}
+
+class _WatchState extends State<_Watch> {
+  late final _player = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_player.initialize().then((_) => _player.setLooping(true)).then((_) => mounted ? setState(() {}) : null));
+  }
+
+  @override
+  void dispose() {
+    unawaited(_player.dispose());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _player.value.isInitialized ? Center(child: Playback(_player)) : const Poster(null);
 }

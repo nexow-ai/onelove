@@ -118,7 +118,7 @@ final class OnboardingProvider extends $AsyncNotifierProvider<Onboarding, Onboar
   Onboarding create() => Onboarding();
 }
 
-String _$onboardingHash() => r'f5949674b22ed5f525129f676f1bcf335fa0b89c';
+String _$onboardingHash() => r'ba2bfcea2d09d703e03a174c80be09504919f371';
 
 /// The next step of signing up. Never loads while signed out.
 
@@ -139,6 +139,46 @@ abstract class _$Onboarding extends $AsyncNotifier<OnboardingStep> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// Videos are recorded in the app only (decision 003). The web says so.
+
+@ProviderFor(recordsHere)
+final recordsHereProvider = RecordsHereProvider._();
+
+/// Videos are recorded in the app only (decision 003). The web says so.
+
+final class RecordsHereProvider extends $FunctionalProvider<bool, bool, bool> with $Provider<bool> {
+  /// Videos are recorded in the app only (decision 003). The web says so.
+  RecordsHereProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'recordsHereProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$recordsHereHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return recordsHere(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<bool>(value));
+  }
+}
+
+String _$recordsHereHash() => r'edc3bfb295dfbedce1204bfe686db99cba7bf1ca';
 
 @ProviderFor(legalText)
 final legalTextProvider = LegalTextFamily._();

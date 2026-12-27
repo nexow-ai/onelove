@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:camera_platform_interface/camera_platform_interface.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -135,10 +137,32 @@ class FakeApi implements Api {
   Future<List<ActiveMatch>> myMatches() async => matches;
   @override
   Future<WaitingLine> waitingLine() async => waiting;
+
+  /// Newest first, as the server sends them.
+  List<MyVideo> videos = [const MyVideo(videoId: 'mine', status: 'ready', views: 60, likes: 30, score: 5)];
   @override
-  Future<List<MyVideo>> myVideos() async => [
-    const MyVideo(videoId: 'mine', status: 'ready', views: 60, likes: 30, score: 5),
-  ];
+  Future<List<MyVideo>> myVideos() async => videos;
+
+  bool failUpload = false;
+  @override
+  Future<({String videoId, List<String> words})> startRecording() async {
+    calls.add('start recording');
+    return (videoId: 'take${calls.length}', words: ['piano', 'cactus']);
+  }
+
+  @override
+  Future<void> uploadRecording(String videoId, XFile file, {void Function(double done)? onProgress}) async {
+    calls.add('upload $videoId');
+    if (failUpload) throw Exception('offline');
+    onProgress?.call(1);
+  }
+
+  @override
+  Future<OnboardingStep> finishRecording(String videoId) async {
+    calls.add('finish $videoId');
+    return step = OnboardingStep.processing;
+  }
+
   @override
   Future<MyProfile> myProfile() async => failProfile
       ? throw Exception('no profile')
@@ -187,20 +211,66 @@ class FakeVideoPlayer extends VideoPlayerPlatform {
   Widget buildViewWithOptions(VideoViewOptions options) => const SizedBox.expand();
 }
 
+/// A front camera. Recording takes no time; the file it hands back doesn't exist.
+class FakeCamera extends CameraPlatform {
+  new({this.denied = false});
+
+  final bool denied;
+  bool recording = false;
+
+  @override
+  Future<List<CameraDescription>> availableCameras() async => const [
+    CameraDescription(name: 'front', lensDirection: CameraLensDirection.front, sensorOrientation: 270),
+  ];
+  @override
+  Future<int> createCameraWithSettings(CameraDescription cameraDescription, MediaSettings mediaSettings) async => 1;
+  @override
+  Future<void> initializeCamera(int cameraId, {ImageFormatGroup imageFormatGroup = ImageFormatGroup.unknown}) async {
+    if (denied) throw PlatformException(code: 'CameraAccessDenied');
+  }
+
+  @override
+  Stream<CameraInitializedEvent> onCameraInitialized(int cameraId) =>
+      Stream.value(const CameraInitializedEvent(1, 720, 1280, ExposureMode.auto, false, FocusMode.auto, false));
+  @override
+  Stream<CameraErrorEvent> onCameraError(int cameraId) => Completer<CameraErrorEvent>().future.asStream(); // never fails
+  @override
+  Stream<DeviceOrientationChangedEvent> onDeviceOrientationChanged() => const Stream.empty();
+  @override
+  Future<void> startVideoCapturing(VideoCaptureOptions options) async => recording = true;
+  @override
+  Future<XFile> stopVideoRecording(int cameraId) async {
+    recording = false;
+    return XFile('/nonexistent/take.mp4');
+  }
+
+  @override
+  Widget buildPreview(int cameraId) => const SizedBox.expand();
+  @override
+  Future<void> dispose(int cameraId) async {}
+}
+
 extension PumpApp on WidgetTester {
   /// Starts the dev app on a phone-sized screen.
-  Future<FakeVideoPlayer> pumpOneLove(FakeApi api, {bool dev = true}) async {
+  Future<FakeVideoPlayer> pumpOneLove(
+    FakeApi api, {
+    bool dev = true,
+    FakeCamera? camera,
+    bool recordsHere = true,
+  }) async {
     view
       ..physicalSize = const Size(390, 844)
       ..devicePixelRatio = 1;
     addTearDown(view.reset);
     final player = FakeVideoPlayer();
     VideoPlayerPlatform.instance = player;
+    CameraPlatform.instance = camera ?? FakeCamera();
     await pumpWidget(
       ProviderScope(
         retry: (_, _) => null,
         overrides: [
           apiProvider.overrideWithValue(api),
+          recordsHereProvider.overrideWithValue(recordsHere),
           if (dev)
             devRoutesProvider.overrideWithValue([
               GoRoute(path: '/dev/sign-in', builder: (_, _) => const DevSignInScreen()),

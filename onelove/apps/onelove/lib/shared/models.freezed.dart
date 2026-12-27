@@ -1145,7 +1145,8 @@ as List<String?>,
 /// @nodoc
 mixin _$MyVideo {
 
- String get videoId; String get status; int get views; int get likes; String? get posterUrl;/// 0 to 10. Null until enough people have watched.
+ String get videoId; String get status; int get views; int get likes; String? get videoUrl; String? get posterUrl;/// Why it was turned down: liveness, too_short, too_long, unreadable, expired, failed or review.
+ String? get rejectReason;/// 0 to 10. Null until enough people have watched.
  double? get score;
 /// Create a copy of MyVideo
 /// with the given fields replaced by the non-null parameter values.
@@ -1158,20 +1159,20 @@ $MyVideoCopyWith<MyVideo> get copyWith => _$MyVideoCopyWithImpl<MyVideo>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as MyVideo;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MyVideo&&(identical(other.videoId, _this.videoId) || other.videoId == _this.videoId)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.views, _this.views) || other.views == _this.views)&&(identical(other.likes, _this.likes) || other.likes == _this.likes)&&(identical(other.posterUrl, _this.posterUrl) || other.posterUrl == _this.posterUrl)&&(identical(other.score, _this.score) || other.score == _this.score));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MyVideo&&(identical(other.videoId, _this.videoId) || other.videoId == _this.videoId)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.views, _this.views) || other.views == _this.views)&&(identical(other.likes, _this.likes) || other.likes == _this.likes)&&(identical(other.videoUrl, _this.videoUrl) || other.videoUrl == _this.videoUrl)&&(identical(other.posterUrl, _this.posterUrl) || other.posterUrl == _this.posterUrl)&&(identical(other.rejectReason, _this.rejectReason) || other.rejectReason == _this.rejectReason)&&(identical(other.score, _this.score) || other.score == _this.score));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MyVideo;
-  return Object.hash(runtimeType,_this.videoId,_this.status,_this.views,_this.likes,_this.posterUrl,_this.score);
+  return Object.hash(runtimeType,_this.videoId,_this.status,_this.views,_this.likes,_this.videoUrl,_this.posterUrl,_this.rejectReason,_this.score);
 }
 
 @override
 String toString() {
   final _this = this as MyVideo;
-  return 'MyVideo(videoId: ${_this.videoId}, status: ${_this.status}, views: ${_this.views}, likes: ${_this.likes}, posterUrl: ${_this.posterUrl}, score: ${_this.score})';
+  return 'MyVideo(videoId: ${_this.videoId}, status: ${_this.status}, views: ${_this.views}, likes: ${_this.likes}, videoUrl: ${_this.videoUrl}, posterUrl: ${_this.posterUrl}, rejectReason: ${_this.rejectReason}, score: ${_this.score})';
 }
 
 
@@ -1182,7 +1183,7 @@ abstract mixin class $MyVideoCopyWith<$Res>  {
   factory $MyVideoCopyWith(MyVideo value, $Res Function(MyVideo) _then) = _$MyVideoCopyWithImpl;
 @useResult
 $Res call({
- String videoId, String status, int views, int likes, String? posterUrl, double? score
+ String videoId, String status, int views, int likes, String? videoUrl, String? posterUrl, String? rejectReason, double? score
 });
 
 
@@ -1199,13 +1200,15 @@ class _$MyVideoCopyWithImpl<$Res>
 
 /// Create a copy of MyVideo
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? videoId = null,Object? status = null,Object? views = null,Object? likes = null,Object? posterUrl = freezed,Object? score = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? videoId = null,Object? status = null,Object? views = null,Object? likes = null,Object? videoUrl = freezed,Object? posterUrl = freezed,Object? rejectReason = freezed,Object? score = freezed,}) {
   return _then(MyVideo(
 videoId: null == videoId ? _self.videoId : videoId // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,views: null == views ? _self.views : views // ignore: cast_nullable_to_non_nullable
 as int,likes: null == likes ? _self.likes : likes // ignore: cast_nullable_to_non_nullable
-as int,posterUrl: freezed == posterUrl ? _self.posterUrl : posterUrl // ignore: cast_nullable_to_non_nullable
+as int,videoUrl: freezed == videoUrl ? _self.videoUrl : videoUrl // ignore: cast_nullable_to_non_nullable
+as String?,posterUrl: freezed == posterUrl ? _self.posterUrl : posterUrl // ignore: cast_nullable_to_non_nullable
+as String?,rejectReason: freezed == rejectReason ? _self.rejectReason : rejectReason // ignore: cast_nullable_to_non_nullable
 as String?,score: freezed == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
 as double?,
   ));
@@ -1292,10 +1295,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String videoId,  String status,  int views,  int likes,  String? posterUrl,  double? score)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String videoId,  String status,  int views,  int likes,  String? videoUrl,  String? posterUrl,  String? rejectReason,  double? score)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MyVideo() when $default != null:
-return $default(_that.videoId,_that.status,_that.views,_that.likes,_that.posterUrl,_that.score);case _:
+return $default(_that.videoId,_that.status,_that.views,_that.likes,_that.videoUrl,_that.posterUrl,_that.rejectReason,_that.score);case _:
   return orElse();
 
 }
@@ -1313,10 +1316,10 @@ return $default(_that.videoId,_that.status,_that.views,_that.likes,_that.posterU
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String videoId,  String status,  int views,  int likes,  String? posterUrl,  double? score)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String videoId,  String status,  int views,  int likes,  String? videoUrl,  String? posterUrl,  String? rejectReason,  double? score)  $default,) {final _that = this;
 switch (_that) {
 case _MyVideo():
-return $default(_that.videoId,_that.status,_that.views,_that.likes,_that.posterUrl,_that.score);case _:
+return $default(_that.videoId,_that.status,_that.views,_that.likes,_that.videoUrl,_that.posterUrl,_that.rejectReason,_that.score);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1333,10 +1336,10 @@ return $default(_that.videoId,_that.status,_that.views,_that.likes,_that.posterU
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String videoId,  String status,  int views,  int likes,  String? posterUrl,  double? score)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String videoId,  String status,  int views,  int likes,  String? videoUrl,  String? posterUrl,  String? rejectReason,  double? score)?  $default,) {final _that = this;
 switch (_that) {
 case _MyVideo() when $default != null:
-return $default(_that.videoId,_that.status,_that.views,_that.likes,_that.posterUrl,_that.score);case _:
+return $default(_that.videoId,_that.status,_that.views,_that.likes,_that.videoUrl,_that.posterUrl,_that.rejectReason,_that.score);case _:
   return null;
 
 }
@@ -1348,14 +1351,17 @@ return $default(_that.videoId,_that.status,_that.views,_that.likes,_that.posterU
 @JsonSerializable(createToJson: false)
 
 class _MyVideo implements MyVideo {
-  const _MyVideo({required this.videoId, required this.status, required this.views, required this.likes, this.posterUrl, this.score});
+  const _MyVideo({required this.videoId, required this.status, required this.views, required this.likes, this.videoUrl, this.posterUrl, this.rejectReason, this.score});
   factory _MyVideo.fromJson(Map<String, dynamic> json) => _$MyVideoFromJson(json);
 
 @override final  String videoId;
 @override final  String status;
 @override final  int views;
 @override final  int likes;
+@override final  String? videoUrl;
 @override final  String? posterUrl;
+/// Why it was turned down: liveness, too_short, too_long, unreadable, expired, failed or review.
+@override final  String? rejectReason;
 /// 0 to 10. Null until enough people have watched.
 @override final  double? score;
 
@@ -1369,18 +1375,18 @@ _$MyVideoCopyWith<_MyVideo> get copyWith => __$MyVideoCopyWithImpl<_MyVideo>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MyVideo&&(identical(other.videoId, videoId) || other.videoId == videoId)&&(identical(other.status, status) || other.status == status)&&(identical(other.views, views) || other.views == views)&&(identical(other.likes, likes) || other.likes == likes)&&(identical(other.posterUrl, posterUrl) || other.posterUrl == posterUrl)&&(identical(other.score, score) || other.score == score));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MyVideo&&(identical(other.videoId, videoId) || other.videoId == videoId)&&(identical(other.status, status) || other.status == status)&&(identical(other.views, views) || other.views == views)&&(identical(other.likes, likes) || other.likes == likes)&&(identical(other.videoUrl, videoUrl) || other.videoUrl == videoUrl)&&(identical(other.posterUrl, posterUrl) || other.posterUrl == posterUrl)&&(identical(other.rejectReason, rejectReason) || other.rejectReason == rejectReason)&&(identical(other.score, score) || other.score == score));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,videoId,status,views,likes,posterUrl,score);
+    return Object.hash(runtimeType,videoId,status,views,likes,videoUrl,posterUrl,rejectReason,score);
 }
 
 @override
 String toString() {
-    return 'MyVideo(videoId: $videoId, status: $status, views: $views, likes: $likes, posterUrl: $posterUrl, score: $score)';
+    return 'MyVideo(videoId: $videoId, status: $status, views: $views, likes: $likes, videoUrl: $videoUrl, posterUrl: $posterUrl, rejectReason: $rejectReason, score: $score)';
 }
 
 
@@ -1391,7 +1397,7 @@ abstract mixin class _$MyVideoCopyWith<$Res> implements $MyVideoCopyWith<$Res> {
   factory _$MyVideoCopyWith(_MyVideo value, $Res Function(_MyVideo) _then) = __$MyVideoCopyWithImpl;
 @override @useResult
 $Res call({
- String videoId, String status, int views, int likes, String? posterUrl, double? score
+ String videoId, String status, int views, int likes, String? videoUrl, String? posterUrl, String? rejectReason, double? score
 });
 
 
@@ -1408,13 +1414,15 @@ class __$MyVideoCopyWithImpl<$Res>
 
 /// Create a copy of MyVideo
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? videoId = null,Object? status = null,Object? views = null,Object? likes = null,Object? posterUrl = freezed,Object? score = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? videoId = null,Object? status = null,Object? views = null,Object? likes = null,Object? videoUrl = freezed,Object? posterUrl = freezed,Object? rejectReason = freezed,Object? score = freezed,}) {
   return _then(_MyVideo(
 videoId: null == videoId ? _self.videoId : videoId // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,views: null == views ? _self.views : views // ignore: cast_nullable_to_non_nullable
 as int,likes: null == likes ? _self.likes : likes // ignore: cast_nullable_to_non_nullable
-as int,posterUrl: freezed == posterUrl ? _self.posterUrl : posterUrl // ignore: cast_nullable_to_non_nullable
+as int,videoUrl: freezed == videoUrl ? _self.videoUrl : videoUrl // ignore: cast_nullable_to_non_nullable
+as String?,posterUrl: freezed == posterUrl ? _self.posterUrl : posterUrl // ignore: cast_nullable_to_non_nullable
+as String?,rejectReason: freezed == rejectReason ? _self.rejectReason : rejectReason // ignore: cast_nullable_to_non_nullable
 as String?,score: freezed == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
 as double?,
   ));
